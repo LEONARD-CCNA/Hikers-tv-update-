@@ -87,13 +87,16 @@ fun SettingsScreen(
                         ),
                         border = ClickableSurfaceDefaults.border(
                             border = if (selected) {
-                                Border(BorderStroke(2.dp, Color(0xFF94A3B8)), RoundedCornerShape(12.dp))
+                                Border(
+                                    border = BorderStroke(2.dp, Color(0xFF94A3B8)),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
                             } else {
                                 Border.None
                             },
                             focusedBorder = Border(
-                                BorderStroke(3.dp, Color(0xFF38BDF8)),
-                                RoundedCornerShape(12.dp)
+                                border = BorderStroke(3.dp, Color(0xFF38BDF8)),
+                                shape = RoundedCornerShape(12.dp)
                             )
                         )
                     ) {
