@@ -83,6 +83,11 @@ class AppRepository(private val context: Context) {
         bitmap
     }
 
+    /** Call when an app is installed, updated or removed: an update can bring a new icon. */
+    fun forgetIcon(packageName: String) {
+        iconCache.remove(packageName)
+    }
+
     private fun queryLastUsedMap(): Map<String, Long> {
         if (!hasUsageStatsPermission()) return emptyMap()
         val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager

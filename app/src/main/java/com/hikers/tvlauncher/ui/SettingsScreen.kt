@@ -29,6 +29,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
+import com.hikers.tvlauncher.data.AppEntry
 import com.hikers.tvlauncher.data.TileSizePreset
 import com.hikers.tvlauncher.data.WallpaperPreset
 
@@ -36,6 +37,8 @@ import com.hikers.tvlauncher.data.WallpaperPreset
 fun SettingsScreen(
     currentWallpaper: WallpaperPreset,
     currentTileSize: TileSizePreset,
+    hiddenApps: List<AppEntry>,
+    onShowApp: (AppEntry) -> Unit,
     onSelectWallpaper: (WallpaperPreset) -> Unit,
     onSelectTileSize: (TileSizePreset) -> Unit,
     onOpenUsageAccess: () -> Unit,
@@ -134,6 +137,25 @@ fun SettingsScreen(
                     val selected = preset == currentTileSize
                     Button(onClick = { onSelectTileSize(preset) }) {
                         Text(if (selected) "${preset.label} (Active)" else preset.label)
+                    }
+                }
+            }
+        }
+
+        if (hiddenApps.isNotEmpty()) {
+            item {
+                Text(
+                    text = "Hidden Apps",
+                    color = Color(0xFFE2E8F0),
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Medium
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    items(hiddenApps, key = { it.packageName }) { app ->
+                        Button(onClick = { onShowApp(app) }) {
+                            Text("Show ${app.label}")
+                        }
                     }
                 }
             }

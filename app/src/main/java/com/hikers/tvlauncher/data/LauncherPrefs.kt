@@ -52,20 +52,30 @@ class LauncherPrefs(context: Context) {
         return raw.split(",").filter { it.isNotBlank() }
     }
 
-    fun togglePinned(packageName: String): List<String> {
-        val current = getPinnedPackages().toMutableList()
-        if (current.contains(packageName)) {
-            current.remove(packageName)
-        } else {
-            current.add(packageName)
-        }
-        prefs.edit().putString(KEY_PINNED, current.joinToString(",")).apply()
-        return current
+    fun togglePinned(packageName: String): List<String> =
+        savePinned(HomeLayout.togglePin(getPinnedPackages(), packageName))
+
+    fun movePinned(packageName: String, by: Int, installed: Set<String>): List<String> =
+        savePinned(HomeLayout.moveVisible(getPinnedPackages(), installed, packageName, by))
+
+    private fun savePinned(pinned: List<String>): List<String> {
+        prefs.edit().putString(KEY_PINNED, pinned.joinToString(",")).apply()
+        return pinned
+    }
+
+    fun getHiddenPackages(): Set<String> =
+        prefs.getString(KEY_HIDDEN, "").orEmpty().split(",").filter { it.isNotBlank() }.toSet()
+
+    fun toggleHidden(packageName: String): Set<String> {
+        val hidden = HomeLayout.toggleHidden(getHiddenPackages(), packageName)
+        prefs.edit().putString(KEY_HIDDEN, hidden.joinToString(",")).apply()
+        return hidden
     }
 
     companion object {
         private const val KEY_WALLPAPER = "wallpaper_preset"
         private const val KEY_TILE_SIZE = "tile_size_preset"
         private const val KEY_PINNED = "pinned_packages"
+        private const val KEY_HIDDEN = "hidden_packages"
     }
 }
