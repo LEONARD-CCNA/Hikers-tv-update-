@@ -8,10 +8,12 @@ Built with **Kotlin** and **Jetpack Compose for TV**.
 
 - Clock and date header
 - Row of every installed app, with focus animations designed for a TV remote
-- Pinned shortcuts row for your favourite apps
+- Pinned shortcuts row for your favourite apps, in the order you choose
 - Apps sorted by most recently used, once you grant Usage Access
-- Long-press an app to open it, pin it, see its App Info or uninstall it
-- Settings screen with six background colour themes and tile sizes
+- Long-press an app to open it, pin it, move it along the row, hide it, see its App Info or uninstall it
+- Newly installed apps appear by themselves, without leaving the home screen
+- Home always comes back to the home screen, and Back closes the menu instead of the launcher
+- Settings screen with six background colour themes and tile sizes, and hidden apps to bring back
 - Registers as a HOME and LEANBACK launcher, so it can be set as the TV's default home screen
 
 ## Project structure
@@ -22,6 +24,7 @@ app/src/main/
 ├── java/com/hikers/tvlauncher/
 │   ├── MainActivity.kt          # Screen navigation and system intents
 │   ├── data/
+│   │   ├── HomeLayout.kt        # Rules for pinning, ordering and hiding (tested)
 │   │   ├── AppRepository.kt     # Installed apps, icons, usage stats
 │   │   └── LauncherPrefs.kt     # Pinned apps, wallpaper and tile settings
 │   └── ui/

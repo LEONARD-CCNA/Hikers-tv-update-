@@ -1,5 +1,6 @@
 package com.hikers.tvlauncher.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,6 +45,7 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import com.hikers.tvlauncher.data.AppEntry
 import com.hikers.tvlauncher.data.AppRepository
+import com.hikers.tvlauncher.data.HomeLayout
 import com.hikers.tvlauncher.data.TileSizePreset
 import com.hikers.tvlauncher.data.WallpaperPreset
 import kotlinx.coroutines.delay
@@ -54,6 +56,7 @@ import java.util.Locale
 @Composable
 fun HomeScreen(
     apps: List<AppEntry>,
+    homePress: Int,
     pinnedPackages: List<String>,
     wallpaper: WallpaperPreset,
     tileSize: TileSizePreset,
@@ -61,12 +64,15 @@ fun HomeScreen(
     repository: AppRepository,
     onLaunchApp: (AppEntry) -> Unit,
     onTogglePin: (AppEntry) -> Unit,
+    onMovePin: (AppEntry, Int) -> Unit,
+    onHideApp: (AppEntry) -> Unit,
     onOpenAppInfo: (AppEntry) -> Unit,
     onUninstallApp: (AppEntry) -> Unit,
     onOpenUsageAccess: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     var selectedApp by remember { mutableStateOf<AppEntry?>(null) }
+    LaunchedEffect(homePress) { selectedApp = null }
     val pinnedApps = remember(apps, pinnedPackages) {
         val byPkg = apps.associateBy { it.packageName }
         pinnedPackages.mapNotNull { byPkg[it] }
@@ -139,10 +145,20 @@ fun HomeScreen(
             }
         }
 
+        BackHandler(enabled = selectedApp != null) { selectedApp = null }
+
         selectedApp?.let { app ->
+            val place = pinnedApps.indexOfFirst { it.packageName == app.packageName }
             AppActionOverlay(
                 app = app,
                 isPinned = pinnedPackages.contains(app.packageName),
+                canMoveLeft = place > 0,
+                canMoveRight = place >= 0 && place < pinnedApps.lastIndex,
+                onMove = { by -> onMovePin(app, by) },
+                onHide = {
+                    selectedApp = null
+                    onHideApp(app)
+                },
                 onDismiss = { selectedApp = null },
                 onLaunch = {
                     selectedApp = null
@@ -175,7 +191,7 @@ private fun TopHeader(
     LaunchedEffect(Unit) {
         while (true) {
             nowMs = System.currentTimeMillis()
-            delay(15_000L)
+            delay(HomeLayout.untilNextMinute(nowMs))
         }
     }
 
@@ -297,6 +313,10 @@ private fun AppTile(
 private fun AppActionOverlay(
     app: AppEntry,
     isPinned: Boolean,
+    canMoveLeft: Boolean,
+    canMoveRight: Boolean,
+    onMove: (Int) -> Unit,
+    onHide: () -> Unit,
     onDismiss: () -> Unit,
     onLaunch: () -> Unit,
     onTogglePin: () -> Unit,
@@ -342,6 +362,21 @@ private fun AppActionOverlay(
             }
             Button(onClick = onTogglePin, modifier = Modifier.fillMaxWidth()) {
                 Text(if (isPinned) "Unpin Shortcut" else "Pin to Shortcuts")
+            }
+            if (canMoveLeft || canMoveRight) {
+                // The menu stays open, so an app can be moved several places. The buttons stay in place too, or the
+                // remote would lose its focus at the end of the row.
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = { onMove(-1) }, modifier = Modifier.weight(1f)) {
+                        Text(if (canMoveLeft) "Move Left" else "First")
+                    }
+                    Button(onClick = { onMove(1) }, modifier = Modifier.weight(1f)) {
+                        Text(if (canMoveRight) "Move Right" else "Last")
+                    }
+                }
+            }
+            Button(onClick = onHide, modifier = Modifier.fillMaxWidth()) {
+                Text("Hide from Home")
             }
             Button(onClick = onAppInfo, modifier = Modifier.fillMaxWidth()) {
                 Text("App Info")
